@@ -99,7 +99,7 @@ Public Const PayloadRemovable As Boolean = $(if ($removable) { 'True' } else { '
 & $Wfc build (Join-Path $here 'WpmInstaller.vbp') -o $Output --native
 if ($LASTEXITCODE -ne 0) { throw "wfc build ended with code $LASTEXITCODE." }
 & "$root/tools/Add-WindowsStyles.ps1" -Path $Output -Icon $files.icon
-if ([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($Output)).Contains('VCRUNTIME140.dll')) {
+if ([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes((Get-Command $Wfc).Source)).Contains('VCRUNTIME140.dll')) {
     Write-Warning ('This program needs the Visual C++ runtime, which a new Windows does not have. ' +
         'Build with a wfc.exe that has it linked in (CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded).')
 }
