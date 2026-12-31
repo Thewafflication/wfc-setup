@@ -201,12 +201,16 @@ End Sub
 
 ' A label breaks lines between words only, so a longer path would lose its end.
 Private Function ShortenPaths(ByVal text As String, ByVal wide As Long) As String
-    Dim words() As String, i As Long
-    words = Split(text, " ")
-    For i = 0 To UBound(words)
-        If InStr(words(i), vbCrLf) = 0 Then words(i) = Shorten(words(i), wide)
+    Dim rows() As String, words() As String, i As Long, k As Long
+    rows = Split(text, vbCrLf)
+    For i = 0 To UBound(rows)
+        words = Split(rows(i), " ")
+        For k = 0 To UBound(words)
+            words(k) = Shorten(words(k), wide - 60)
+        Next
+        rows(i) = Join(words, " ")
     Next
-    ShortenPaths = Join(words, " ")
+    ShortenPaths = Join(rows, vbCrLf)
 End Function
 
 ' A path cut in its middle: C:\Users\...\Notes.
