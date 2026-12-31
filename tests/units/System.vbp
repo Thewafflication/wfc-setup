@@ -1,0 +1,6 @@
+Type=Exe
+Module=SystemChecks; System.bas
+Module=WfcSetupSystem; ..\..\WfcSetupSystem.bas
+Class=WfcSetupProcess; ..\..\WfcSetupProcess.cls
+Startup="Sub Main"
+Name="SystemChecks"

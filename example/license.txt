@@ -1,0 +1,9 @@
+Terms of the example
+
+Notes is made up. It exists to show the license page of the WFC Setup
+library.
+
+1. You may read these lines as often as you like.
+2. The three files that the example writes are yours. Delete them when you
+   are done.
+3. There is no warranty: neither for the files nor for the example.

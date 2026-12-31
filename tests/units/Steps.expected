@@ -1,0 +1,99 @@
+--- all goes well
+  progress: 0 
+  status: First
+  one says [half ]
+  status: Half of the first
+  progress: 10 
+  one ended with 0 
+  progress: 20 
+  status: Second
+  task two 1 
+  progress: 33 
+  task two 2 
+  progress: 47 
+  task two 3 
+  progress: 60 
+  status: Third
+  three says [value a b]
+  three ended with 0 
+  progress: 80 
+  status: Fourth
+  four says [gone]
+  four ended with 0 
+  progress: 100 
+  progress: 100 
+  ended: ok
+result ok, failed step [], code 0 
+message []
+--- a program fails
+  progress: 0 
+  status: First
+  one says [half ]
+  status: Half of the first
+  progress: 10 
+  one ended with 0 
+  progress: 20 
+  status: Second
+  task two 1 
+  progress: 33 
+  task two 2 
+  progress: 47 
+  task two 3 
+  progress: 60 
+  status: Third
+  three says [value a b]
+  three ended with 7 
+  ended: failed
+result failed, failed step [three], code 7 
+message [The step "Third" ended with code 7.]
+--- a task fails
+  progress: 0 
+  status: First
+  one says [half ]
+  status: Half of the first
+  progress: 10 
+  one ended with 0 
+  progress: 20 
+  status: Second
+  task two 1 
+  ended: failed
+result failed, failed step [two], code 0 
+message [It was meant to.]
+--- cancel at a step that allows it
+  progress: 0 
+  status: First
+  one says [half ]
+  can cancel: True
+  status: Half of the first
+  progress: 10 
+  ended: cancelled
+result cancelled, failed step [], code 0 
+message []
+--- cancel at a step that does not
+  progress: 0 
+  status: First
+  one says [half ]
+  status: Half of the first
+  progress: 10 
+  one ended with 0 
+  progress: 20 
+  status: Second
+  task two 1 
+  progress: 33 
+  task two 2 
+  progress: 47 
+  task two 3 
+  progress: 60 
+  status: Third
+  three says [value a b]
+  can cancel: False
+  three ended with 0 
+  progress: 80 
+  status: Fourth
+  four says [gone]
+  four ended with 0 
+  progress: 100 
+  progress: 100 
+  ended: ok
+result ok, failed step [], code 0 
+message []

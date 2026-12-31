@@ -1,0 +1,20 @@
+versions 1  0 -1 -1 -1 -1  0 -1 
+argument [/silent]
+argument [/log:C:\My logs\a.txt]
+argument []
+argument [two words]
+plain "two words" "C:\a b\\"
+folder made: True False
+written: TrueTrue
+read: one|two there: True
+True ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+deep folder: TrueTrue
+no such file: []
+ran: True 7 handed on|problem |
+gone|
+Trust?[%A%]|
+no such program: False
+line: first
+killed: True 1 True
+long output: 252000 
+folder left: False
