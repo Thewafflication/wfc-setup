@@ -40,12 +40,11 @@ Private Declare Function ClearEnvironmentVariableW Lib "kernel32" _
 Private Declare Function SecurityFromText Lib "advapi32" _
     Alias "ConvertStringSecurityDescriptorToSecurityDescriptorW" ( _
     text As Byte, ByVal revision As Long, result As Byte, ByVal size As Long) As Long
-Private Declare Function BCryptHash Lib "bcrypt" ( _
-    ByVal algorithm As Long, ByVal secret As Long, ByVal secretSize As Long, _
-    data As Byte, ByVal size As Long, result As Byte, ByVal resultSize As Long) As Long
-Private Declare Function BCryptGenRandom Lib "bcrypt" ( _
-    ByVal algorithm As Long, result As Byte, ByVal size As Long, _
-    ByVal flags As Long) As Long
+Private Declare Function CryptHashCertificate2 Lib "crypt32" ( _
+    algorithm As Byte, ByVal flags As Long, ByVal reserved As Long, _
+    data As Byte, ByVal size As Long, result As Byte, resultSize As Long) As Long
+Private Declare Function RtlGenRandom Lib "advapi32" Alias "SystemFunction036" ( _
+    result As Byte, ByVal size As Long) As Long
 Private Declare Function IsUserAnAdmin Lib "shell32" () As Long
 Private Declare Function ShellExecuteW Lib "shell32" ( _
     ByVal window As Long, verb As Byte, file As Byte, parameters As Byte, _
@@ -202,7 +201,8 @@ End Function
 Public Function MakeWorkFolder(ByVal prefix As String) As String
     Dim path As String, name() As Byte, random(0 To 7) As Byte, i As Long
     Dim text() As Byte, descriptor(0 To 7) As Byte, security(0 To 23) As Byte
-    If BCryptGenRandom(0, random(0), 8, 2) <> 0 Then Exit Function
+    ' (It answers with one byte; the rest of the Long means nothing.)
+    If (RtlGenRandom(random(0), 8) And &HFF&) = 0 Then Exit Function
     For i = 0 To 7
         path = path & Right$("0" & Hex$(random(i)), 2)
     Next
@@ -305,9 +305,13 @@ Public Function FileHash(ByVal path As String) As String
 End Function
 
 Public Function BytesHash(bytes() As Byte, ByVal size As Long) As String
-    Dim result(0 To 31) As Byte, i As Long, text As String
-    ' (&H41: the ready-made handle of SHA-256, Windows 10 and later.)
-    If BCryptHash(&H41, 0, 0, bytes(0), size, result(0), 32) <> 0 Then Exit Function
+    Dim result(0 To 31) As Byte, i As Long, text As String, name() As Byte
+    ' (It hashes any bytes, not just certificates, needs no handles, which a Long
+    ' cannot hold on 64-bit Windows, and is there from Vista on.)
+    name = Wide("SHA256")
+    i = 32
+    If CryptHashCertificate2(name(0), 0, 0, bytes(0), size, result(0), i) = 0 Then Exit Function
+    If i <> 32 Then Exit Function
     For i = 0 To 31
         text = text & Right$("0" & Hex$(result(i)), 2)
     Next
@@ -315,6 +319,12 @@ Public Function BytesHash(bytes() As Byte, ByVal size As Long) As String
 End Function
 
 ' ----- The process
+
+' The heavier letters for titles; Vista does not have them.
+Public Function TitleFont() As String
+    TitleFont = IIf(FileThere(Environ$("SystemRoot") & "\Fonts\seguisb.ttf"), _
+        "Segoe UI Semibold", "Segoe UI")
+End Function
 
 Public Function ProgramFile() As String
     Dim result(0 To 2079) As Byte, size As Long

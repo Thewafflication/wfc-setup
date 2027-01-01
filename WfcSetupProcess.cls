@@ -37,6 +37,8 @@ Private Declare Function AssignProcessToJobObject Lib "kernel32" ( _
     ByVal job As Long, ByVal process As Long) As Long
 Private Declare Function TerminateJobObject Lib "kernel32" ( _
     ByVal job As Long, ByVal code As Long) As Long
+Private Declare Function TerminateProcess Lib "kernel32" ( _
+    ByVal process As Long, ByVal code As Long) As Long
 Private Declare Function ResumeThread Lib "kernel32" (ByVal thread As Long) As Long
 Private Declare Function CloseHandle Lib "kernel32" (ByVal handle As Long) As Long
 Private Declare Function GetTickCount Lib "kernel32" () As Long
@@ -48,6 +50,7 @@ Public Output As String
 
 Private process As Long
 Private job As Long
+Private number As Long      ' of the process, as the Task Manager shows it
 Private pipe As Long
 Private held As String      ' the beginning of a line that has not ended
 
@@ -97,8 +100,16 @@ Public Function Start(ByVal command As String, Optional ByVal folder As String) 
     End If
     process = LongAt(information, 0)
     thread = LongAt(information, IIf(wideRecords, 8, 4))
+    number = LongAt(information, IIf(wideRecords, 16, 8))
     job = CreateJobObjectW(0, 0)
-    If job <> 0 Then AssignProcessToJobObject job, process
+    If job <> 0 Then
+        ' Before Windows 8 a process is in one job at most, and the new one is
+        ' in ours already if somebody started us in one.
+        If AssignProcessToJobObject(job, process) = 0 Then
+            CloseHandle job
+            job = 0
+        End If
+    End If
     ResumeThread thread
     CloseHandle thread
     Start = True
@@ -152,10 +163,22 @@ End Function
 ' Ends the program and all it has started.
 Public Sub EndAll()
     If Not Running Then Exit Sub
-    If job <> 0 Then TerminateJobObject job, 1
+    If job <> 0 Then
+        TerminateJobObject job, 1
+    Else
+        EndTree
+    End If
     WaitForSingleObject process, 5000
     ExitCode = 1
     LetGo
+End Sub
+
+' Without a job: Windows' own program ends this one and those it has started.
+Private Sub EndTree()
+    On Error Resume Next
+    Shell QuoteArgument(Environ$("SystemRoot") & "\System32\taskkill.exe") & _
+        " /f /t /pid " & number, vbHide
+    If WaitForSingleObject(process, 5000) <> 0 Then TerminateProcess process, 1
 End Sub
 
 Private Function ReadPipe() As String

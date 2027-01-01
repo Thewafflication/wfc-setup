@@ -111,7 +111,8 @@ the WPM installer.
 
 ## Limits
 
-- Windows 10 or later: the hashes use `BCryptHash` with a ready-made handle.
+- Windows Vista or later, if the `wfc.exe` that builds the program makes programs
+  for it; WFC up to 0.9.21 needs Windows 10.
 - Programs of the released WFC need the Visual C++ runtime; see
   [`installers/wpm/README.md`](installers/wpm/README.md#building) for a build
   without that.

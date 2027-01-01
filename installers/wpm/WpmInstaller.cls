@@ -279,6 +279,8 @@ Private Sub wizard_Finishing(ByVal result As String, ByVal message As String, ti
 End Sub
 
 Private Sub wizard_RunNow()
+    ' (Windows Terminal would show the console of a test on the user's desktop.)
+    If Isolated <> "" Then Exit Sub
     OpenWithWindows Environ$("SystemRoot") & "\System32\cmd.exe", _
         "/k ""set ""PATH=" & FolderOf(Scope) & ";%PATH%"" & wpm --help"""
 End Sub

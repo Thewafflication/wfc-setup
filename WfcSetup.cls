@@ -253,9 +253,9 @@ Public Sub Show()
     window.txtLog.Font.Size = 8.5
     window.txtLicense.Font.Name = "Consolas"
     window.txtLicense.Font.Size = 8.5
-    window.lblTitle.Font.Name = "Segoe UI Semibold"
+    window.lblTitle.Font.Name = TitleFont()
     window.lblTitle.Font.Size = 15
-    window.lblHeading.Font.Name = "Segoe UI Semibold"
+    window.lblHeading.Font.Name = TitleFont()
     If LogFile = "" Then LogFile = PathJoin(PlainPath(Environ$("TEMP")), ProductName & " setup.log")
     RemoveFile LogFile
     If Not PlainColors() Then UseSystemColors
@@ -790,7 +790,7 @@ Private Sub DrawHeader(ByVal title As String, ByVal text As String)
     size = 600
     head.CurrentX = LeftEdge
     head.CurrentY = 165
-    head.Font.Name = "Segoe UI Semibold"
+    head.Font.Name = TitleFont()
     head.Font.Size = 13
     head.ForeColor = IIf(PlainColors(), RGB(25, 25, 25), vbWindowText)
     head.Print title
@@ -826,7 +826,7 @@ Private Sub DrawSide()
     Next
     letter = Left$(ProductName, 1)
     side.ForeColor = vbWhite
-    side.Font.Name = "Segoe UI Semibold"
+    side.Font.Name = TitleFont()
     side.Font.Size = 60
     side.CurrentX = (side.ScaleWidth - side.TextWidth(letter)) / 2
     side.CurrentY = 1500
