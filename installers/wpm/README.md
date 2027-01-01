@@ -19,6 +19,10 @@ asks WPM to accept a package without a valid signature.
 It needs no internet connection. A WPM that is there is upgraded or repaired; a
 newer one stays.
 
+It runs on Windows Vista x64 (tried on a laptop: install, and the wizard closes
+cleanly) if the `wfc.exe` that builds it makes programs for it. WFC up to 0.9.21
+does not; see the [limits](../../README.md#limits).
+
 | | For me | For all users |
 | --- | --- | --- |
 | Program | `%LOCALAPPDATA%\WPM` | `%ProgramFiles%\WPM` |
