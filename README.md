@@ -23,6 +23,24 @@ with both: [WPM's own](installers/wpm/README.md).
 | `WfcSetupWorker.cls` | Has the steps done by a second process with administrator rights. |
 | `WfcSetupSystem.bas` | Files, hashes, versions, command lines, carried files. |
 
+## Install
+
+Take this repository as a submodule, or install the files with WPM.
+Each release is a signed [WPM](https://github.com/Thewafflication/wpm) repository:
+
+```powershell
+curl.exe -LO https://github.com/Thewafflication/wfc-setup/releases/latest/download/wfc-release.public
+wpm trust add wfc-release.public
+wpm repo add https://github.com/Thewafflication/wfc-setup/releases/latest/download
+wpm update
+wpm install wfc-setup
+```
+
+The files are in `lib\wfcsetup\<version>` of WFC then (`%WFC_HOME%`, else
+`%ProgramFiles%\WFC`), or in `%LOCALAPPDATA%\Programs\WFC` if you may not write
+there; WPM says which. Add them to your project. A newer version gets a folder
+beside it. Removing WFC removes these files too.
+
 ## A setup program
 
 [`example/`](example/ExampleSetup.cls) is a complete small one. The heart of it:
@@ -108,6 +126,10 @@ appended to, as signing does: try the signed file before you give it away.
 The windows open on a desktop of their own, so nothing appears on the screen.
 [`installers/wpm/README.md`](installers/wpm/README.md) tells about the tests of
 the WPM installer.
+
+A release: raise `VERSION`, write `docs/releases/<version>.md`, and push a tag with
+the version. The workflow Release tests, signs, publishes, and installs from the
+public address. Started by hand it publishes nothing.
 
 ## Limits
 
